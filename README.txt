@@ -1,0 +1,1 @@
+Variante estática: lista y edición manual guardadas en el navegador; búsqueda automática de fichas dependía del servidor y no se conserva en esta variante. No importar datos privados en contenido público.

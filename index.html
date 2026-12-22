@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guarda y organiza tus enlaces de películas y series en una sola página.">
+  <meta name="theme-color" content="#17191b">
+  <title>Mi cartelera</title>
+  <link rel="stylesheet" href="estilo.css">
+  <script src="cartelera.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="." aria-label="Mi cartelera, inicio">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4" stroke="currentColor" stroke-width="2"/><path d="M9 5v22m14-22v22M3 12h6m-6 8h6m14-8h6m-6 8h6" stroke="currentColor" stroke-width="2"/><path d="m14 12 6 4-6 4v-8Z" fill="currentColor"/></svg>
+      Mi cartelera
+    </a>
+    <button class="quiet" type="button" id="capture-button">Guardar desde una pestaña</button>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="hero-content">
+        <h1 id="headline">Películas y series</h1>
+        <p>Todos tus enlaces, en una sola página.</p>
+        <div class="actions">
+          <button class="primary" type="button" id="add-button"><span aria-hidden="true">＋</span> Añadir enlace</button>
+          <button type="button" id="import-button">Importar pestañas</button>
+        </div>
+      </div>
+      <div class="ticket-art" aria-hidden="true"><div class="ticket-back"></div><div class="ticket-front"><i></i><span></span><b></b></div></div>
+    </section>
+    <section class="collection" aria-labelledby="collection-title">
+      <div class="collection-head">
+        <div class="collection-name"><h2 id="collection-title">Mis enlaces</h2><span id="count"></span></div>
+        <button class="quiet" type="button" id="export-button" hidden>Descargar copia</button>
+      </div>
+      <div class="toolbar" id="toolbar" hidden>
+        <div class="filters" id="filters" aria-label="Filtrar por tipo">
+          <button type="button" data-type="all" aria-pressed="true">Todos</button>
+          <button type="button" data-type="movie" aria-pressed="false">Películas</button>
+          <button type="button" data-type="series" aria-pressed="false">Series</button>
+          <button type="button" data-type="other" aria-pressed="false">Sin clasificar</button>
+        </div>
+        <label class="sr-only" for="search">Buscar enlaces</label>
+        <input id="search" type="search" placeholder="Buscar en mi colección">
+      </div>
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M9 6h14a1 1 0 0 1 1 1v19l-8-5-8 5V7a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <h3 id="empty-title">Aún no tienes enlaces guardados</h3>
+        <p id="empty-detail">Añade un enlace o importa varias pestañas a la vez.</p>
+      </div>
+      <ul class="cards" id="cards" aria-label="Enlaces guardados" hidden></ul>
+    </section>
+    <footer id="storage-note">Los cambios se guardan en este navegador.</footer>
+  </main>
+  <p id="status" class="toast" role="status" hidden></p>
+
+  <dialog id="item-dialog" aria-labelledby="item-heading">
+    <form id="item-form">
+      <div class="dialog-head"><h2 id="item-heading">Añadir enlace</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
+      <label for="url">Enlace</label><input id="url" name="url" type="url" required placeholder="https://…" maxlength="4096" autofocus>
+      <div class="lookup-row">
+        <button id="lookup-button" class="quiet" type="button" disabled>Buscar ficha</button>
+        <p id="lookup-status" role="status" aria-live="polite"></p>
+      </div>
+      <div id="lookup-options" class="lookup-options" aria-label="Coincidencias" hidden></div>
+      <div class="fields">
+        <div><label for="title">Título</label><input id="title" name="title" maxlength="200" placeholder="Nombre de la película o serie"></div>
+        <div><label for="type">Tipo</label><select id="type" name="type"><option value="other">Sin clasificar</option><option value="movie">Película</option><option value="series">Serie</option></select></div>
+      </div>
+      <label for="description">Descripción <small>opcional</small></label><textarea id="description" name="description" rows="3" maxlength="800"></textarea>
+      <label for="image">Enlace de la imagen <small>opcional</small></label><input id="image" name="image" type="url" placeholder="https://…" maxlength="4096">
+      <p class="error" id="item-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button id="delete-button" type="button" class="danger" hidden>Eliminar</button><button type="button" data-close>Cancelar</button><button class="primary" type="submit">Guardar enlace</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" aria-labelledby="import-heading">
+    <div class="dialog-head"><h2 id="import-heading">Importar pestañas</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
+    <p>Pega los enlaces, uno por línea, o abre un archivo de marcadores HTML o una copia JSON de tu cartelera.</p>
+    <form id="paste-form">
+      <label for="urls">Enlaces</label><textarea id="urls" placeholder="https://…" rows="4" maxlength="200000"></textarea>
+      <div class="dialog-actions"><button type="button" id="choose-file">Elegir archivo</button><button type="submit" class="primary">Revisar enlaces</button></div>
+    </form>
+    <input id="file" aria-label="Archivo de marcadores" type="file" accept=".html,.htm,.json,text/html,application/json" hidden>
+    <details id="export-guide">
+      <summary>Cómo exportar las pestañas de Chrome</summary>
+      <ol>
+        <li>Pulsa <kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>D</kbd> (<kbd>⌘</kbd> + <kbd>Mayús</kbd> + <kbd>D</kbd> en Mac) para guardar las pestañas de la ventana en una carpeta nueva.</li>
+        <li>En el Gestor de marcadores, elige <strong>Exportar marcadores</strong> en el menú de tres puntos.</li>
+        <li>Abre ese archivo aquí, elige la carpeta que acabas de crear y marca las páginas que quieres guardar.</li>
+      </ol>
+    </details>
+    <section id="import-review" aria-label="Seleccionar enlaces" hidden>
+      <div class="review-head"><label for="folder">Carpeta</label><select id="folder"></select></div>
+      <p id="selection-count" aria-live="polite"></p>
+      <label class="checkbox select-all"><input id="select-all" type="checkbox"> Seleccionar enlaces visibles</label>
+      <div id="import-list" class="import-list"></div>
+      <div class="dialog-actions"><button class="primary" type="button" id="save-import" disabled>Guardar selección</button></div>
+    </section>
+    <p id="import-error" class="error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="capture-dialog" aria-labelledby="capture-heading">
+    <div class="dialog-head"><h2 id="capture-heading">Guardar desde una pestaña</h2><button class="close" data-close type="button" aria-label="Cerrar">×</button></div>
+    <ol>
+      <li>Arrastra <strong>Guardar en Mi cartelera</strong> a la barra de marcadores de tu navegador.</li>
+      <li>Abre la página de una película o serie y pulsa ese marcador. Se abrirá una ficha con el título, la descripción y la imagen que la página publique.</li>
+      <li>Revisa la ficha y pulsa <strong>Guardar enlace</strong>.</li>
+    </ol>
+    <a id="bookmarklet" class="primary bookmarklet" draggable="true">Guardar en Mi cartelera</a>
+    <p class="subtle">Si un sitio bloquea el marcador, copia su enlace y usa <strong>Añadir enlace</strong>.</p>
+  </dialog>
+
+  <template id="card-template">
+    <li class="card">
+      <div class="poster"><span class="poster-initial" aria-hidden="true"></span><img loading="lazy" referrerpolicy="no-referrer" alt="" hidden></div>
+      <div class="card-content"><div class="card-meta"><span class="card-type"></span><span class="card-source"></span></div><h3></h3><p class="card-description" hidden></p></div>
+      <div class="card-actions"><a class="primary card-link" target="_blank" rel="noopener noreferrer">Abrir enlace</a><button type="button" class="edit-button">Editar</button></div>
+    </li>
+  </template>
+</body>
+</html>
